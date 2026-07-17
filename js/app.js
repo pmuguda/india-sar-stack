@@ -15,6 +15,12 @@
     nisar: "NISAR",
     "risat-2": "RISAT-2"
   };
+  const MISSION_IDS = {
+    "eos-04": "eos04",
+    "risat-1": "risat1",
+    nisar: "nisar",
+    "risat-2": "risat2"
+  };
 
   const catalog = window.IndiaSarCatalog;
   const map = L.map("map", { zoomControl: true, minZoom: 3 }).setView(INDIA_VIEW.center, INDIA_VIEW.zoom);
@@ -41,6 +47,11 @@
   let visibleScenes = [];
   let candidateGroups = [];
   let stackDetailsOpen = false;
+  let months = [];
+  let timelineFrom = 0;
+  let timelineTo = 0;
+  let orbitFilter = "";
+  let lookFilter = "";
 
   const elements = {
     aoiStatus: document.getElementById("aoi-status"),
@@ -50,11 +61,14 @@
     connectorStatus: document.getElementById("connector-status"),
     latitude: document.getElementById("latitude"),
     longitude: document.getElementById("longitude"),
+    modeSelect: document.getElementById("modeSel"),
+    modeValue: document.getElementById("modeVal"),
     resultCount: document.getElementById("result-count"),
     sceneList: document.getElementById("scene-list"),
     sourceStatus: document.getElementById("source-status"),
     stackList: document.getElementById("stack-list"),
     stackMessage: document.getElementById("stack-message"),
+    visibleCount: document.getElementById("visCount"),
     zoom: document.getElementById("zoom")
   };
 
@@ -97,12 +111,21 @@
     bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()
   ];
 
+  const monthEndDate = (month) => {
+    const [year, monthNumber] = month.split("-").map(Number);
+    return new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+  };
+
   const activeFilters = () => ({
     missions: [...document.querySelectorAll(".mission[aria-pressed='true']")]
       .map((button) => button.dataset.mission),
+    dateFrom: months.length ? `${months[timelineFrom]}-01` : "",
+    dateTo: months.length ? monthEndDate(months[timelineTo]) : "",
+    mode: elements.modeSelect.value,
     band: document.getElementById("band").value,
     polarization: document.getElementById("polarization").value,
-    orbit: document.getElementById("orbit").value
+    orbit: orbitFilter,
+    look: lookFilter
   });
 
   const focusScene = (sceneId) => {
@@ -156,6 +179,163 @@
     elements.stackList.hidden = !stackDetailsOpen;
   };
 
+  const timelinePercent = (index) => months.length > 1 ? index / (months.length - 1) * 100 : 0;
+
+  const setTimelineRange = (from, to) => {
+    timelineFrom = Math.max(0, Math.min(from, to));
+    timelineTo = Math.min(months.length - 1, Math.max(from, to));
+    const startPercent = timelinePercent(timelineFrom);
+    const endPercent = timelinePercent(timelineTo);
+    const selection = document.getElementById("sel");
+    const fromHandle = document.getElementById("hFrom");
+    const toHandle = document.getElementById("hTo");
+
+    selection.style.left = `${startPercent}%`;
+    selection.style.width = `${endPercent - startPercent}%`;
+    fromHandle.style.left = `${startPercent}%`;
+    toHandle.style.left = `${endPercent}%`;
+    document.getElementById("gFrom").textContent = months[timelineFrom] || "—";
+    document.getElementById("gTo").textContent = months[timelineTo] || "—";
+    document.getElementById("rngFrom").textContent = months[timelineFrom] || "—";
+    document.getElementById("rngTo").textContent = months[timelineTo] || "—";
+    const duration = timelineTo - timelineFrom + 1;
+    document.getElementById("rngDur").textContent = `${duration} month${duration === 1 ? "" : "s"}`;
+    document.querySelectorAll("#hist .hist-bar").forEach((bar, index) => {
+      bar.classList.toggle("out", index < timelineFrom || index > timelineTo);
+    });
+  };
+
+  const buildTimelineHistogram = (features) => {
+    const histogram = document.getElementById("hist");
+    histogram.replaceChildren();
+    const data = months.map(() => ({ "eos-04": 0, "risat-1": 0, nisar: 0, "risat-2": 0 }));
+
+    features.forEach((feature) => {
+      const month = feature.properties.datetime.slice(0, 7);
+      const index = months.indexOf(month);
+      const platform = feature.properties.platform;
+      if (index >= 0 && Object.hasOwn(data[index], platform)) data[index][platform] += 1;
+    });
+
+    const totals = data.map((entry) => Object.values(entry).reduce((sum, count) => sum + count, 0));
+    const maximum = Math.max(...totals, 1);
+
+    data.forEach((entry, index) => {
+      const total = totals[index];
+      const bar = document.createElement("div");
+      bar.className = "hist-bar";
+      bar.style.height = `${total / maximum * 100}%`;
+      let offset = 0;
+
+      ["risat-2", "nisar", "risat-1", "eos-04"].forEach((platform) => {
+        const height = total ? entry[platform] / total * 100 : 0;
+        const segment = document.createElement("div");
+        segment.className = "hist-segment";
+        segment.style.height = `${height}%`;
+        segment.style.bottom = `${offset}%`;
+        segment.style.background = MISSION_COLORS[platform];
+        segment.style.opacity = "0.8";
+        bar.appendChild(segment);
+        offset += height;
+      });
+      histogram.appendChild(bar);
+    });
+  };
+
+  const buildTimelineAxis = () => {
+    const axis = document.getElementById("axis");
+    axis.replaceChildren();
+    const step = months.length > 120 ? 24 : months.length > 60 ? 12 : months.length > 24 ? 6 : months.length > 12 ? 3 : 1;
+    const addTick = (index, left) => {
+      const tick = document.createElement("div");
+      tick.className = "timeline-tick";
+      tick.style.left = left;
+      appendText(tick, "span", months[index]);
+      axis.appendChild(tick);
+    };
+    for (let index = 0; index < months.length; index += step) {
+      addTick(index, `${timelinePercent(index)}%`);
+    }
+    addTick(months.length - 1, "100%");
+  };
+
+  const initializeTimeline = (features) => {
+    const timestamps = features
+      .map((feature) => Date.parse(feature.properties.datetime))
+      .filter(Number.isFinite);
+    if (timestamps.length === 0) return;
+
+    const first = new Date(Math.min(...timestamps));
+    const last = new Date(Math.max(...timestamps));
+    let year = first.getUTCFullYear();
+    let month = first.getUTCMonth() + 1;
+    const lastYear = last.getUTCFullYear();
+    const lastMonth = last.getUTCMonth() + 1;
+    months = [];
+    while (year < lastYear || (year === lastYear && month <= lastMonth)) {
+      months.push(`${year}-${String(month).padStart(2, "0")}`);
+      month += 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+    }
+
+    timelineFrom = Math.max(0, months.length - 24);
+    timelineTo = months.length - 1;
+    buildTimelineHistogram(features);
+    buildTimelineAxis();
+    setTimelineRange(timelineFrom, timelineTo);
+
+    const track = document.getElementById("track");
+    const dragHandle = (which) => (event) => {
+      event.preventDefault();
+      const rectangle = track.getBoundingClientRect();
+      const move = (pointerEvent) => {
+        const fraction = (pointerEvent.clientX - rectangle.left) / rectangle.width;
+        const index = Math.round(Math.max(0, Math.min(1, fraction)) * (months.length - 1));
+        if (which === "from") setTimelineRange(Math.min(index, timelineTo), timelineTo);
+        else setTimelineRange(timelineFrom, Math.max(index, timelineFrom));
+      };
+      const finish = () => {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        updateView();
+      };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish);
+    };
+
+    document.getElementById("hFrom").addEventListener("pointerdown", dragHandle("from"));
+    document.getElementById("hTo").addEventListener("pointerdown", dragHandle("to"));
+    track.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".timeline-handle")) return;
+      const rectangle = track.getBoundingClientRect();
+      const fraction = (event.clientX - rectangle.left) / rectangle.width;
+      const index = Math.round(Math.max(0, Math.min(1, fraction)) * (months.length - 1));
+      if (Math.abs(index - timelineFrom) <= Math.abs(index - timelineTo)) {
+        setTimelineRange(Math.min(index, timelineTo), timelineTo);
+      } else {
+        setTimelineRange(timelineFrom, Math.max(index, timelineFrom));
+      }
+      updateView();
+    });
+  };
+
+  const populateModes = (features) => {
+    const modes = new Set();
+    features.forEach((feature) => {
+      const mode = feature.properties["sar:instrument_mode"];
+      if (mode) modes.add(mode.toLowerCase());
+    });
+    [...modes].sort().forEach((mode) => {
+      const option = document.createElement("option");
+      option.value = mode;
+      option.textContent = mode.replaceAll("_", " ");
+      elements.modeSelect.appendChild(option);
+    });
+  };
+
   const updateView = () => {
     const aoiBbox = activeAoi ? boundsToBbox(activeAoi.getBounds()) : null;
     visibleScenes = catalog.filterScenes(allScenes, activeFilters(), aoiBbox);
@@ -165,6 +345,7 @@
     catalogLayer.clearLayers();
     catalogLayer.addData(visibleScenes);
     elements.resultCount.textContent = String(visibleScenes.length);
+    elements.visibleCount.textContent = String(visibleScenes.length);
     elements.candidateCount.textContent = String(candidateCount);
     elements.catalogCount.textContent = `${allScenes.length} fictional records loaded`;
     elements.connectorStatus.textContent = `DEMO · ${visibleScenes.length}/${allScenes.length} VISIBLE`;
@@ -235,8 +416,52 @@
     });
   });
 
-  ["band", "polarization", "orbit"].forEach((id) => {
+  elements.modeSelect.addEventListener("change", (event) => {
+    elements.modeValue.textContent = event.target.value ? event.target.value.toUpperCase() : "ALL";
+    updateView();
+  });
+
+  document.querySelectorAll(".segment-control[data-group]").forEach((segment) => {
+    segment.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      segment.querySelectorAll("button").forEach((candidate) => {
+        candidate.setAttribute("aria-pressed", String(candidate === button));
+      });
+      if (segment.dataset.group === "orbit") {
+        orbitFilter = button.dataset.v === "all" ? "" : button.dataset.v === "asc" ? "ascending" : "descending";
+      }
+      if (segment.dataset.group === "look") {
+        lookFilter = button.dataset.v === "all" ? "" : button.dataset.v;
+      }
+      updateView();
+    });
+  });
+
+  ["band", "polarization"].forEach((id) => {
     document.getElementById(id).addEventListener("change", updateView);
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    document.querySelectorAll(".mission").forEach((button) => {
+      const enabled = button.dataset.mission !== "risat2";
+      button.setAttribute("aria-pressed", String(enabled));
+      button.classList.toggle("active", enabled);
+    });
+    if (months.length) setTimelineRange(Math.max(0, months.length - 24), months.length - 1);
+    elements.modeSelect.value = "";
+    elements.modeValue.textContent = "ALL";
+    document.getElementById("band").value = "";
+    document.getElementById("polarization").value = "";
+    orbitFilter = "";
+    lookFilter = "";
+    document.querySelectorAll(".segment-control button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.v === "all"));
+    });
+    drawnItems.clearLayers();
+    activeAoi = null;
+    elements.aoiStatus.textContent = "No AOI selected";
+    updateView();
   });
 
   elements.buildStack.addEventListener("click", () => {
@@ -258,6 +483,8 @@
         throw new Error("Demo catalog is not explicitly synthetic");
       }
       allScenes = demoCatalog.features;
+      populateModes(allScenes);
+      initializeTimeline(allScenes);
       const planned = registry.sources.filter((source) => source.status !== "enabled").length;
       elements.sourceStatus.textContent = `${planned} official connector records tracked; none enabled in the browser.`;
       updateView();

@@ -148,16 +148,23 @@
   const filterScenes = (features, filters = {}, aoiBbox = null) => {
     const hasMissionFilter = Array.isArray(filters.missions);
     const missions = new Set(filters.missions || []);
+    const startTime = filters.dateFrom ? Date.parse(`${filters.dateFrom}T00:00:00Z`) : null;
+    const endTime = filters.dateTo ? Date.parse(`${filters.dateTo}T23:59:59.999Z`) : null;
 
     return features.filter((feature) => {
       const properties = getProperties(feature);
       const mission = MISSION_IDS[String(properties.platform).toLowerCase()] || properties.platform;
       const polarizations = properties["sar:polarizations"] || [];
+      const acquisitionTime = Date.parse(properties.datetime);
 
       if (hasMissionFilter && !missions.has(mission)) return false;
+      if (Number.isFinite(startTime) && acquisitionTime < startTime) return false;
+      if (Number.isFinite(endTime) && acquisitionTime > endTime) return false;
       if (filters.band && properties["sar:frequency_band"] !== filters.band) return false;
       if (filters.polarization && !polarizations.includes(filters.polarization)) return false;
+      if (filters.mode && String(properties["sar:instrument_mode"]).toLowerCase() !== String(filters.mode).toLowerCase()) return false;
       if (filters.orbit && properties["sat:orbit_state"] !== filters.orbit) return false;
+      if (filters.look && properties["sar:observation_direction"] !== filters.look) return false;
       if (aoiBbox && !bboxIntersects(featureBbox(feature), aoiBbox)) return false;
       return true;
     });

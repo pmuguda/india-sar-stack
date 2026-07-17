@@ -18,6 +18,22 @@ const bengaluru = catalog.filterScenes(
 );
 assert.equal(bengaluru.length, 3);
 
+const januaryAndFebruary2025 = catalog.filterScenes(features, {
+  dateFrom: "2025-01-20",
+  dateTo: "2025-02-28"
+});
+assert.deepEqual(
+  januaryAndFebruary2025.map((feature) => feature.id).sort(),
+  ["DEMO-E04-BLR-002", "DEMO-E04-BLR-003"]
+);
+
+const nisarSweepSar = catalog.filterScenes(features, {
+  mode: "sweep-sar",
+  orbit: "descending",
+  look: "left"
+});
+assert.equal(nisarSweepSar.length, 3);
+
 const groups = catalog.groupCandidateStacks(features);
 assert.deepEqual(groups.map((group) => group.features.length), [3, 3, 2]);
 assert.equal(groups.reduce((count, group) => count + group.features.length, 0), 8);

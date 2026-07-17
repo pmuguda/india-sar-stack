@@ -55,30 +55,56 @@
 
           <section class="module">
             <div class="module-title"><b>02</b><span>Acquisition</span><i></i><small>FILTERS</small></div>
-            <div class="field-row">
-              <label for="band">Band</label>
-              <select id="band">
-                <option value="">All bands</option>
-                <option value="C">C-band</option>
-                <option value="S">S-band</option>
-                <option value="L">L-band</option>
-                <option value="X">X-band</option>
-              </select>
-            </div>
-            <div class="field-row">
-              <label for="polarization">Polarization</label>
-              <select id="polarization">
-                <option value="">All</option>
-                <option>HH</option><option>VV</option><option>HV</option><option>VH</option>
-              </select>
-            </div>
-            <div class="field-row">
-              <label for="orbit">Orbit</label>
-              <select id="orbit">
-                <option value="">All passes</option>
-                <option value="ascending">Ascending</option>
-                <option value="descending">Descending</option>
-              </select>
+            <div class="acquisition-tray">
+              <div class="acquisition-card">
+                <div class="filter-label"><span>Mode</span><span class="filter-value" id="modeVal">ALL</span></div>
+                <div class="select-wrap">
+                  <select id="modeSel" aria-label="Acquisition mode">
+                    <option value="">All modes</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="acquisition-card acquisition-geometry">
+                <div class="segment-line">
+                  <span class="segment-key">Orbit</span>
+                  <div class="segment-control" data-group="orbit">
+                    <button type="button" data-v="all" aria-pressed="true">ALL</button>
+                    <button type="button" data-v="asc" aria-pressed="false"><span>↑</span>ASC</button>
+                    <button type="button" data-v="desc" aria-pressed="false"><span>↓</span>DESC</button>
+                  </div>
+                </div>
+                <div class="segment-line">
+                  <span class="segment-key">Look</span>
+                  <div class="segment-control" data-group="look">
+                    <button type="button" data-v="all" aria-pressed="true">ALL</button>
+                    <button type="button" data-v="left" aria-pressed="false"><span>←</span>LEFT</button>
+                    <button type="button" data-v="right" aria-pressed="false"><span>→</span>RIGHT</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="acquisition-card sar-properties">
+                <div class="field-row">
+                  <label for="band">Band</label>
+                  <select id="band">
+                    <option value="">All bands</option>
+                    <option value="C">C-band</option>
+                    <option value="S">S-band</option>
+                    <option value="L">L-band</option>
+                    <option value="X">X-band</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="polarization">Polarization</label>
+                  <select id="polarization">
+                    <option value="">All</option>
+                    <option>HH</option><option>VV</option><option>HV</option><option>VH</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" class="control-button reset-filter" id="resetBtn">↺ Reset filters</button>
             </div>
           </section>
 
@@ -152,6 +178,27 @@
           <span><i class="risat1"></i>RISAT-1</span>
           <span><i class="nisar"></i>NISAR</span>
           <small>SYNTHETIC FOOTPRINTS</small>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="timeline-caption">
+            <span class="timeline-key">Acquisition window</span>
+            <span class="timeline-range"><span id="rngFrom">—</span><span class="timeline-arrow">→</span><span id="rngTo">—</span></span>
+            <span class="timeline-duration" id="rngDur">— months</span>
+          </div>
+          <div class="timeline-main">
+            <div class="timeline-histogram" id="hist"></div>
+            <div class="timeline-axis" id="axis"></div>
+            <div class="timeline-track" id="track">
+              <div class="timeline-selection" id="sel"></div>
+              <div class="timeline-handle" id="hFrom" data-h="from"><span class="timeline-grip" id="gFrom">—</span></div>
+              <div class="timeline-handle" id="hTo" data-h="to"><span class="timeline-grip" id="gTo">—</span></div>
+            </div>
+          </div>
+          <div class="timeline-summary">
+            <span class="timeline-key">In view</span>
+            <span class="timeline-count" id="visCount">—</span>
+            <span class="timeline-small">scenes visible</span>
+          </div>
         </div>
       </main>
     </div>
