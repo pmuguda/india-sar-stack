@@ -24,6 +24,7 @@ The `india_sar` namespace is local to this project until/unless it is published 
 | `india_sar:access_status` | `open-direct`, `free-account`, `priced`, `restricted`, or `unknown` |
 | `india_sar:redistribution_status` | `permitted`, `metadata-only`, `link-only`, `restricted`, or `unknown` |
 | `india_sar:joint_mission` | Whether the mission must be labeled as a partnership rather than exclusively Indian |
+| `india_sar:synthetic` | Whether the record is a fictional project-authored demo rather than a provider acquisition |
 | `india_sar:stack_fields_missing` | Compatibility fields absent from the source record |
 
 ## Minimum discovery fields
@@ -55,3 +56,5 @@ A stack candidate should include a machine-readable compatibility report:
 ```
 
 The report is project-generated metadata and may be licensed with the project code, but the source records used to derive it retain their provider terms.
+
+The prototype groups only records with matching collection, platform, frequency band, polarization set, instrument mode, product type, orbit direction, and relative orbit. Every group must also share a non-empty common bounding-box intersection. This is deliberately conservative and still does not prove interferometric compatibility.

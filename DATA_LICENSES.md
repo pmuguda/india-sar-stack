@@ -10,6 +10,7 @@ This document separates the license of `india-sar-stack` from the terms governin
 | --- | --- |
 | Original source code | MIT License |
 | Original documentation and schemas | MIT License |
+| Project-authored synthetic demo records | MIT License; explicitly fictional and not provider metadata |
 | Satellite imagery and derived provider products | Not included in the MIT grant |
 | Upstream catalog metadata | Not assumed redistributable; normalize or cache only when provider terms permit |
 | Provider thumbnails and browse images | Link remotely by default; do not mirror without documented permission |
@@ -22,10 +23,10 @@ This document separates the license of `india-sar-stack` from the terms governin
 
 | Mission/product family | Official access route under consideration | Discovery status | Redistribution position in this repository |
 | --- | --- | --- | --- |
-| EOS-04 / RISAT-1A SAR | Bhoonidhi | Phase 1 target | Store project-generated normalized fields and official links only until terms are documented |
+| EOS-04 / RISAT-1A SAR | Bhoonidhi authenticated STAC API | Search interface confirmed; server-side prototype implemented | Store project-generated normalized fields and official links only until terms are documented |
 | RISAT-1 SAR | Bhoonidhi or another official NRSC archive when exposed | Planned, availability-dependent | No imagery mirroring; do not imply complete archive coverage |
 | RISAT-2 series | Official public source, if one exists for a product | Restricted/unknown by default | Do not ingest assets; index public metadata only after source and terms review |
-| NISAR S-band | Bhoonidhi / official ISRO distribution | Phase 1 target | Remote official links; provider terms control every asset |
+| NISAR S-band | Bhoonidhi / official ISRO distribution | Daily processed products released from 2026-07-08; API collection IDs pending verification | Remote official links; provider terms control every asset |
 | NISAR L-band | NASA Earthdata / ASF, only if the joint-mission scope is approved | Optional Phase 4 | Preserve NASA/ASF license and attribution fields; do not relicense |
 
 The source register is intentionally conservative. A connector cannot move from `planned` to `enabled` until a pull request records:
@@ -38,6 +39,8 @@ The source register is intentionally conservative. A connector cannot move from 
 6. whether direct asset URLs may be exposed;
 7. required attribution;
 8. a removal/contact procedure.
+
+The machine-readable companion to this table is [`data/sources.json`](data/sources.json). The official [Bhoonidhi API specification](https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/) and [NISAR S-band release page](https://bhoonidhi.nrsc.gov.in/NISAR/NisarProducts.html) are the current primary sources. Neither page is treated as permission to relicense or mirror its records.
 
 ## Catalog representation
 

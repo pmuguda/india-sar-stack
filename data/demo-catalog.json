@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "name": "india-sar-stack synthetic demonstration catalog",
+  "india_sar:synthetic": true,
+  "license": "MIT",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "DEMO-E04-BLR-001",
+      "collection": "EOS-04_SAR-MRS_L2A",
+      "bbox": [76.4, 12.2, 78.2, 13.8],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.4, 12.2], [78.2, 12.2], [78.2, 13.8], [76.4, 13.8], [76.4, 12.2]]]},
+      "properties": {"datetime": "2025-01-01T05:42:00Z", "platform": "eos-04", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "MRS", "sar:product_type": "L2A", "sar:observation_direction": "right", "sat:orbit_state": "descending", "sat:relative_orbit": 42, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-E04-BLR-002",
+      "collection": "EOS-04_SAR-MRS_L2A",
+      "bbox": [76.55, 12.3, 78.35, 13.9],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.55, 12.3], [78.35, 12.3], [78.35, 13.9], [76.55, 13.9], [76.55, 12.3]]]},
+      "properties": {"datetime": "2025-01-25T05:43:00Z", "platform": "eos-04", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "MRS", "sar:product_type": "L2A", "sar:observation_direction": "right", "sat:orbit_state": "descending", "sat:relative_orbit": 42, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-E04-BLR-003",
+      "collection": "EOS-04_SAR-MRS_L2A",
+      "bbox": [76.3, 12.1, 78.1, 13.7],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.3, 12.1], [78.1, 12.1], [78.1, 13.7], [76.3, 13.7], [76.3, 12.1]]]},
+      "properties": {"datetime": "2025-02-18T05:41:00Z", "platform": "eos-04", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "MRS", "sar:product_type": "L2A", "sar:observation_direction": "right", "sat:orbit_state": "descending", "sat:relative_orbit": 42, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-E04-BLR-MISMATCH",
+      "collection": "EOS-04_SAR-MRS_L2A",
+      "bbox": [76.45, 12.25, 78.25, 13.85],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.45, 12.25], [78.25, 12.25], [78.25, 13.85], [76.45, 13.85], [76.45, 12.25]]]},
+      "properties": {"datetime": "2025-03-14T05:44:00Z", "platform": "eos-04", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["VV", "VH"], "sar:instrument_mode": "MRS", "sar:product_type": "L2A", "sar:observation_direction": "right", "sat:orbit_state": "descending", "sat:relative_orbit": 42, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-R1-DEL-001",
+      "collection": "RISAT-1_SAR-FRS1_DEMO",
+      "bbox": [76.4, 27.6, 78.3, 29.3],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.4, 27.6], [78.3, 27.6], [78.3, 29.3], [76.4, 29.3], [76.4, 27.6]]]},
+      "properties": {"datetime": "2012-08-12T00:18:00Z", "platform": "risat-1", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["HH"], "sar:instrument_mode": "FRS1", "sar:product_type": "SLC", "sar:observation_direction": "right", "sat:orbit_state": "ascending", "sat:relative_orbit": 17, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-R1-DEL-002",
+      "collection": "RISAT-1_SAR-FRS1_DEMO",
+      "bbox": [76.55, 27.7, 78.45, 29.4],
+      "geometry": {"type": "Polygon", "coordinates": [[[76.55, 27.7], [78.45, 27.7], [78.45, 29.4], [76.55, 29.4], [76.55, 27.7]]]},
+      "properties": {"datetime": "2012-09-05T00:19:00Z", "platform": "risat-1", "instruments": ["SAR"], "sar:frequency_band": "C", "sar:polarizations": ["HH"], "sar:instrument_mode": "FRS1", "sar:product_type": "SLC", "sar:observation_direction": "right", "sat:orbit_state": "ascending", "sat:relative_orbit": 17, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": false, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-NISAR-AS-001",
+      "collection": "NISAR_S-SAR_RSLC_DEMO",
+      "bbox": [91.0, 25.0, 93.4, 27.2],
+      "geometry": {"type": "Polygon", "coordinates": [[[91.0, 25.0], [93.4, 25.0], [93.4, 27.2], [91.0, 27.2], [91.0, 25.0]]]},
+      "properties": {"datetime": "2026-07-08T12:06:00Z", "platform": "nisar", "instruments": ["S-SAR"], "sar:frequency_band": "S", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "SWEEP-SAR", "sar:product_type": "RSLC", "sar:observation_direction": "left", "sat:orbit_state": "descending", "sat:relative_orbit": 88, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": true, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-NISAR-AS-002",
+      "collection": "NISAR_S-SAR_RSLC_DEMO",
+      "bbox": [91.15, 25.1, 93.55, 27.3],
+      "geometry": {"type": "Polygon", "coordinates": [[[91.15, 25.1], [93.55, 25.1], [93.55, 27.3], [91.15, 27.3], [91.15, 25.1]]]},
+      "properties": {"datetime": "2026-07-20T12:07:00Z", "platform": "nisar", "instruments": ["S-SAR"], "sar:frequency_band": "S", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "SWEEP-SAR", "sar:product_type": "RSLC", "sar:observation_direction": "left", "sat:orbit_state": "descending", "sat:relative_orbit": 88, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": true, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-NISAR-AS-003",
+      "collection": "NISAR_S-SAR_RSLC_DEMO",
+      "bbox": [90.9, 24.9, 93.3, 27.1],
+      "geometry": {"type": "Polygon", "coordinates": [[[90.9, 24.9], [93.3, 24.9], [93.3, 27.1], [90.9, 27.1], [90.9, 24.9]]]},
+      "properties": {"datetime": "2026-08-01T12:05:00Z", "platform": "nisar", "instruments": ["S-SAR"], "sar:frequency_band": "S", "sar:polarizations": ["HH", "HV"], "sar:instrument_mode": "SWEEP-SAR", "sar:product_type": "RSLC", "sar:observation_direction": "left", "sat:orbit_state": "descending", "sat:relative_orbit": 88, "india_sar:source_portal": "synthetic-demo", "india_sar:source_record_url": "https://github.com/pmuguda/india-sar-stack/blob/main/data/demo-catalog.json", "india_sar:access_status": "open-direct", "india_sar:redistribution_status": "permitted", "india_sar:joint_mission": true, "india_sar:synthetic": true, "india_sar:stack_fields_missing": []},
+      "links": [], "assets": {}
+    }
+  ]
+}

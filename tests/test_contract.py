@@ -26,10 +26,21 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("NASA-ISRO joint mission", readme)
         self.assertIn("candidate stack", readme.lower())
 
-    def test_data_directory_contains_no_provider_payloads(self):
-        allowed = {ROOT / "data" / "README.md"}
-        actual = {path for path in (ROOT / "data").rglob("*") if path.is_file()}
-        self.assertEqual(actual, allowed)
+    def test_demo_catalog_is_synthetic_and_contains_no_assets(self):
+        catalog = json.loads((ROOT / "data" / "demo-catalog.json").read_text())
+        self.assertTrue(catalog["india_sar:synthetic"])
+        self.assertGreater(len(catalog["features"]), 0)
+        for feature in catalog["features"]:
+            self.assertTrue(feature["id"].startswith("DEMO-"))
+            self.assertTrue(feature["properties"]["india_sar:synthetic"])
+            self.assertEqual(feature["properties"]["india_sar:source_portal"], "synthetic-demo")
+            self.assertEqual(feature["assets"], {})
+
+    def test_source_registry_keeps_live_connectors_conservative(self):
+        registry = json.loads((ROOT / "data" / "sources.json").read_text())
+        live_sources = [source for source in registry["sources"] if source["id"] != "synthetic-demo"]
+        self.assertTrue(live_sources)
+        self.assertTrue(all(source["redistribution_status"] == "unknown" for source in live_sources))
 
 
 if __name__ == "__main__":

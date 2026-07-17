@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "reviewed_at": "2026-07-18",
+  "sources": [
+    {
+      "id": "bhoonidhi",
+      "owner": "ISRO National Remote Sensing Centre",
+      "status": "planned-authenticated-connector",
+      "portal_url": "https://bhoonidhi.nrsc.gov.in/",
+      "api_documentation_url": "https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/",
+      "search_url": "https://bhoonidhi-api.nrsc.gov.in/data/search",
+      "authentication": "user account, short-lived bearer token, static public IPv4 allowlist",
+      "rate_limits": {
+        "authentication": "20 requests per hour per IP",
+        "search": "3 requests per second per IP"
+      },
+      "confirmed_sar_collections": [
+        "EOS-04_SAR-MRS_L2A",
+        "EOS-04_SAR-MRS_L2B",
+        "EOS-04_SAR-MRS_SM",
+        "EOS-04_SAR-CRS_L2A",
+        "EOS-04_SAR-CRS_L2B",
+        "EOS-04_SAR-FRS1_L2A",
+        "EOS-04_SAR-FRS2_L2A",
+        "EOS-04_SAR-MRS_1deg-mosaic",
+        "EOS-04_SAR-MRS_WS-1deg-mosaic"
+      ],
+      "redistribution_status": "unknown",
+      "notes": "Search responses are STAC FeatureCollections. The connector remains server-side because browser code must not receive user credentials or provider tokens."
+    },
+    {
+      "id": "bhoonidhi-nisar-s",
+      "owner": "ISRO National Remote Sensing Centre",
+      "status": "released-collection-identifiers-pending-verification",
+      "portal_url": "https://bhoonidhi.nrsc.gov.in/NISAR/",
+      "release_url": "https://bhoonidhi.nrsc.gov.in/NISAR/NisarProducts.html",
+      "mission": "NASA-ISRO SAR (NISAR), S-band products distributed by ISRO",
+      "released_products": ["L1-RSLC", "L2-GSLC", "L2-GCOV", "L1-RIFG", "L1-RUNW", "L2-GUNW", "L1-ROFF", "L2-GOFF"],
+      "redistribution_status": "unknown",
+      "notes": "Bhoonidhi reports daily processed S-band products from 2026-07-08 onward. API collection identifiers and caching rights must be confirmed before enablement."
+    },
+    {
+      "id": "synthetic-demo",
+      "owner": "india-sar-stack contributors",
+      "status": "enabled",
+      "catalog_url": "data/demo-catalog.json",
+      "authentication": "none",
+      "redistribution_status": "permitted",
+      "notes": "Project-authored fictional records used only to exercise UI and stack logic. They are not satellite acquisitions."
+    }
+  ]
+}

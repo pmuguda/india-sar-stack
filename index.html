@@ -6,7 +6,7 @@
     <title>india-sar-stack — Indian SAR discovery console</title>
     <meta name="description" content="Unofficial discovery and candidate stack-planning console for Indian-operated and ISRO-partnered SAR missions.">
     <meta name="theme-color" content="#11151a">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
     <link rel="stylesheet" href="css/style.css">
@@ -89,28 +89,42 @@
               <button type="button" class="control-button" id="draw-polygon">Draw polygon</button>
             </div>
             <div class="status-card" id="aoi-status">No AOI selected</div>
-            <button type="button" class="text-button" id="clear-aoi">Clear AOI</button>
+            <div class="text-button-row">
+              <button type="button" class="text-button" id="demo-aoi">Use Bengaluru demo AOI</button>
+              <button type="button" class="text-button" id="clear-aoi">Clear AOI</button>
+            </div>
           </section>
 
           <section class="module">
-            <div class="module-title"><b>04</b><span>Candidate stack</span><i></i><small>COMPATIBILITY</small></div>
+            <div class="module-title"><b>04</b><span>Results</span><i></i><small>SYNTHETIC DEMO</small></div>
+            <div class="results-summary">
+              <span><strong id="result-count">0</strong> visible scenes</span>
+              <small id="catalog-count">Loading catalog…</small>
+            </div>
+            <div class="scene-list" id="scene-list" aria-live="polite"></div>
+          </section>
+
+          <section class="module">
+            <div class="module-title"><b>05</b><span>Candidate stack</span><i></i><small>COMPATIBILITY</small></div>
             <div class="stack-summary">
               <strong id="candidate-count">0</strong>
               <span>candidate acquisitions</span>
             </div>
-            <p class="muted" id="stack-message">Draw an AOI. Live catalog connectors are not configured in Phase 0.</p>
-            <button type="button" class="primary-button" id="build-stack" disabled>Build candidate stack</button>
+            <p class="muted" id="stack-message">Loading the synthetic catalog.</p>
+            <button type="button" class="primary-button" id="build-stack" disabled>Inspect candidate groups</button>
+            <div class="stack-list" id="stack-list" hidden></div>
           </section>
 
           <section class="module license-module">
-            <div class="module-title"><b>05</b><span>Access</span><i></i><small>LICENSE BOUNDARY</small></div>
-            <div class="access-line"><span class="badge unknown">UNKNOWN</span><p>Redistribution is never inferred from free access.</p></div>
-            <div class="access-line"><span class="badge link">LINK</span><p>Official provider records remain authoritative.</p></div>
+            <div class="module-title"><b>06</b><span>Access</span><i></i><small>LICENSE BOUNDARY</small></div>
+            <div class="access-line"><span class="badge demo">DEMO</span><p>Synthetic records are project-authored and MIT licensed.</p></div>
+            <div class="access-line"><span class="badge unknown">LOCKED</span><p>Live provider metadata stays disabled until terms are reviewed.</p></div>
+            <div class="access-line"><span class="badge link">LINK</span><p id="source-status">Loading source registry…</p></div>
           </section>
         </div>
 
         <footer>
-          <span>Phase 0 · no provider data loaded</span>
+          <span>Phase 1 prototype · synthetic catalog</span>
           <a href="DATA_LICENSES.md">Data policy</a>
           <a href="https://github.com/pmuguda/india-sar-stack" rel="noopener">GitHub</a>
         </footer>
@@ -121,7 +135,7 @@
         <div class="map-header">
           <span class="live-dot"></span>
           <strong>DISCOVERY CONSOLE</strong>
-          <small id="connector-status">CONNECTORS · UNCONFIGURED</small>
+          <small id="connector-status">DEMO CATALOG · LOADING</small>
         </div>
         <div class="map-note">
           <b>UNOFFICIAL COMMUNITY PROJECT</b>
@@ -133,11 +147,18 @@
           <span>ZOOM <b id="zoom">4</b></span>
           <span>EPSG:3857</span>
         </div>
+        <div class="map-legend" aria-label="Mission footprint colors">
+          <span><i class="eos04"></i>EOS-04</span>
+          <span><i class="risat1"></i>RISAT-1</span>
+          <span><i class="nisar"></i>NISAR</span>
+          <small>SYNTHETIC FOOTPRINTS</small>
+        </div>
       </main>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <script src="js/catalog.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

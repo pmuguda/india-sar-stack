@@ -19,3 +19,5 @@ data/*.h5
 data/*.hdf5
 data/*.nc
 !data/README.md
+!data/demo-catalog.json
+!data/sources.json

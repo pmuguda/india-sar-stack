@@ -30,7 +30,7 @@
 
 ## Frontend
 
-Phase 0 keeps the same low-dependency approach as `open-sar-triad`: static HTML, CSS, JavaScript, and Leaflet. This makes the design portable to GitHub Pages and keeps the interface easy to inspect.
+The Phase 1 prototype keeps the same low-dependency approach as `open-sar-triad`: static HTML, CSS, JavaScript, and Leaflet. It loads a small synthetic STAC-like catalog, applies filters and AOI intersection in the browser, and groups compatible candidate stacks. This makes the design portable to GitHub Pages and keeps the interface easy to inspect.
 
 Once catalog volume exceeds what a partitioned static index can support, the frontend should query a STAC API rather than load one global GeoJSON file into memory.
 
@@ -44,6 +44,8 @@ collections()               -> normalized SAR collections
 search(query, page_token)   -> normalized STAC Item page
 resolve_access(item, user)  -> official download/open-portal action
 ```
+
+`connectors/bhoonidhi.py` is the first executable boundary. It implements in-memory authentication and catalog search, but intentionally does not normalize, cache, or download provider records yet. Bhoonidhi requires a static public IPv4 allowlist, so a production deployment needs stable server-side egress rather than a direct browser request.
 
 The normalized response must retain:
 

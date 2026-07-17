@@ -74,6 +74,7 @@
           "enum": ["permitted", "metadata-only", "link-only", "restricted", "unknown"]
         },
         "india_sar:joint_mission": {"type": "boolean"},
+        "india_sar:synthetic": {"type": "boolean"},
         "india_sar:stack_fields_missing": {
           "type": "array",
           "items": {"type": "string"},

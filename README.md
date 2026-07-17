@@ -7,16 +7,19 @@
 
 ## Status
 
-`india-sar-stack` is in **Phase 0: contract and interface scaffold**. The repository currently provides:
+`india-sar-stack` is in **Phase 1: functional discovery prototype**. The repository currently provides:
 
-- a working browser UI shell in the `open-sar-triad` design family;
+- a working browser in the `open-sar-triad` design family;
 - an India-focused SAR mission scope;
-- AOI drawing and initial SAR filter controls;
+- synthetic footprints, AOI drawing, and interactive mission/SAR filters;
+- explainable candidate-stack grouping by orbit, mode, product, polarization, and common footprint;
 - a normalized STAC-oriented scene metadata profile;
+- a server-side Bhoonidhi authentication and search prototype;
+- a machine-readable provider source registry;
 - a license and access decision framework;
 - automated repository contract checks.
 
-The UI intentionally does not query or redistribute provider data yet. Live catalog connectors will be added only after their authentication, rate-limit, attribution, and redistribution requirements are documented.
+The browser intentionally loads only project-authored synthetic records. It does not query or redistribute provider data. The official Bhoonidhi API is authenticated and requires static-IP whitelisting, so its connector stays server-side; live results will be enabled only after metadata caching and redistribution terms are documented.
 
 ## Mission scope
 
@@ -27,7 +30,7 @@ The initial scope is deliberately narrow:
 | EOS-04 / RISAT-1A | C-band SAR | Primary Bhoonidhi connector target |
 | RISAT-1 | C-band SAR | Historical catalog target where officially exposed |
 | RISAT-2 series | X-band SAR | Metadata only when an official public source permits it; no availability assumption |
-| NISAR | L- and S-band SAR; NASA-ISRO joint mission | S-band via Indian distribution first; joint-mission labeling everywhere |
+| NISAR | L- and S-band SAR; NASA-ISRO joint mission | Released S-band products via Indian distribution first; joint-mission labeling everywhere |
 
 Non-Indian missions such as Sentinel-1, ALOS PALSAR, SAOCOM, ICEYE, Umbra, and Capella are out of scope. Scatterometers are radar instruments but not imaging SAR, so they are also out of scope.
 
@@ -50,7 +53,23 @@ python3 -m http.server 8767
 
 Then open <http://localhost:8767>.
 
-The current interface is an honest scaffold: it provides the visual system and AOI interaction while marking all upstream connectors as unconfigured.
+The interface loads nine fictional acquisitions across Bengaluru, Delhi, and Assam. Try **Use Bengaluru demo AOI**, change polarization to `HH`, and inspect the three-scene EOS-04 candidate group. Every demo record is marked synthetic and contains no downloadable asset.
+
+## Bhoonidhi connector
+
+The official [Bhoonidhi API specification](https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/) confirms an authenticated STAC search endpoint, a 500-item search limit, rate limits, and a static public IPv4 allowlist requirement. The repository includes a credential-safe Python search client:
+
+```bash
+export BHOONIDHI_USER_ID="your-user-id"
+export BHOONIDHI_PASSWORD="your-password"
+
+python3 -m connectors.bhoonidhi \
+  --collection EOS-04_SAR-MRS_L2A \
+  --bbox 76.0 12.0 79.0 15.0 \
+  --online-only
+```
+
+See [docs/connectors/bhoonidhi.md](docs/connectors/bhoonidhi.md) for prerequisites and remaining enablement gates. The [official NISAR release page](https://bhoonidhi.nrsc.gov.in/NISAR/NisarProducts.html) confirms S-band standard, interferometric, and offset products; their API collection identifiers still need verification.
 
 ## Architecture
 
@@ -75,12 +94,19 @@ See [docs/architecture.md](docs/architecture.md) and [docs/metadata-schema.md](d
 ```text
 india-sar-stack/
 ├── .github/workflows/validate.yml
+├── connectors/bhoonidhi.py
 ├── css/style.css
-├── data/README.md
+├── data/
+│   ├── demo-catalog.json
+│   ├── sources.json
+│   └── README.md
 ├── docs/
+│   ├── connectors/bhoonidhi.md
 │   ├── architecture.md
 │   └── metadata-schema.md
-├── js/app.js
+├── js/
+│   ├── app.js
+│   └── catalog.js
 ├── schemas/sar-scene.schema.json
 ├── tests/test_contract.py
 ├── CONTRIBUTING.md
@@ -92,8 +118,8 @@ india-sar-stack/
 
 ## Roadmap
 
-- **Phase 0 — foundation:** UI shell, scope, license policy, metadata contract.
-- **Phase 1 — Bhoonidhi discovery:** authenticated STAC search for confirmed SAR collections; footprints and metadata only.
+- **Phase 0 — foundation (complete):** UI shell, scope, license policy, metadata contract.
+- **Phase 1 — Bhoonidhi discovery (in progress):** interactive synthetic catalog and authenticated STAC search prototype; normalization and deployment remain.
 - **Phase 2 — candidate stacks:** compatibility grouping, temporal network, manifest export.
 - **Phase 3 — previews:** provider browse assets or permitted range-read previews; never silently mirror imagery.
 - **Phase 4 — joint NISAR view:** optional L-/S-band discovery across authorized official sources.
