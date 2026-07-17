@@ -1,0 +1,57 @@
+# SAR metadata profile
+
+`india-sar-stack` normalizes source records toward STAC Items rather than inventing a separate catalog format.
+
+## Standard extensions
+
+Use established STAC extensions whenever the source provides sufficient information:
+
+- SAR Extension for frequency band, polarizations, product type, observation direction, instrument mode, resolution, and pixel spacing;
+- Satellite Extension for orbit state and relative/absolute orbit;
+- Projection Extension for CRS, shape, and transform;
+- View Extension for incidence and off-nadir angles.
+
+The current validation contract is in [`schemas/sar-scene.schema.json`](../schemas/sar-scene.schema.json). It validates the normalized fields required by the UI without claiming to replace the upstream STAC schemas.
+
+## Project fields
+
+The `india_sar` namespace is local to this project until/unless it is published as a formal STAC extension.
+
+| Field | Meaning |
+| --- | --- |
+| `india_sar:source_portal` | Canonical portal identifier, initially `bhoonidhi` or an approved joint-mission source |
+| `india_sar:source_record_url` | Canonical official record or search-result URL |
+| `india_sar:access_status` | `open-direct`, `free-account`, `priced`, `restricted`, or `unknown` |
+| `india_sar:redistribution_status` | `permitted`, `metadata-only`, `link-only`, `restricted`, or `unknown` |
+| `india_sar:joint_mission` | Whether the mission must be labeled as a partnership rather than exclusively Indian |
+| `india_sar:stack_fields_missing` | Compatibility fields absent from the source record |
+
+## Minimum discovery fields
+
+Every normalized scene should contain:
+
+- stable source-derived `id`;
+- `collection`;
+- acquisition `datetime`;
+- valid geometry and bounding box;
+- platform and instrument;
+- official source record URL;
+- access status;
+- redistribution status.
+
+Unknown values must remain unknown. Do not manufacture orbit, polarization, mode, resolution, or license values from filenames unless the mapping is documented and tested.
+
+## Candidate stack grouping
+
+A stack candidate should include a machine-readable compatibility report:
+
+```json
+{
+  "compatible": false,
+  "blocking_mismatches": ["sar:polarizations"],
+  "missing_fields": ["sat:relative_orbit"],
+  "warnings": ["Perpendicular baseline cannot be computed"]
+}
+```
+
+The report is project-generated metadata and may be licensed with the project code, but the source records used to derive it retain their provider terms.

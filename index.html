@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>india-sar-stack — Indian SAR discovery console</title>
+    <meta name="description" content="Unofficial discovery and candidate stack-planning console for Indian-operated and ISRO-partnered SAR missions.">
+    <meta name="theme-color" content="#11151a">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="console" aria-label="Discovery controls">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="4" y="4" width="40" height="40" stroke="currentColor" opacity=".45"/>
+              <path d="M9 16h30M9 24h30M9 32h30M16 9v30M24 9v30M32 9v30" stroke="currentColor" opacity=".14"/>
+              <path d="M9 36 39 12M13 39 42 18" stroke="var(--accent)" stroke-width="1.8"/>
+              <path d="M10 29 35 9M20 42 42 25" stroke="var(--cyan)" stroke-width="1.2"/>
+              <circle cx="24" cy="24" r="3" fill="var(--accent)"/>
+            </svg>
+          </div>
+          <div>
+            <div class="wordmark">india<span>·</span>sar<span>·</span>stack</div>
+            <p>Indian SAR discovery and candidate stack planning.</p>
+          </div>
+          <div class="theme-toggle" role="group" aria-label="Theme">
+            <button type="button" data-theme-button="dark" aria-pressed="true">DARK</button>
+            <button type="button" data-theme-button="paper" aria-pressed="false">PAPER</button>
+          </div>
+        </header>
+
+        <div class="scroll">
+          <section class="module">
+            <div class="module-title"><b>01</b><span>Missions</span><i></i><small>INDIAN SAR</small></div>
+            <div class="mission-grid" id="mission-grid">
+              <button type="button" class="mission active" data-mission="eos04" aria-pressed="true">
+                <span class="dot eos04"></span><strong>EOS-04</strong><small>C-BAND</small>
+              </button>
+              <button type="button" class="mission active" data-mission="risat1" aria-pressed="true">
+                <span class="dot risat1"></span><strong>RISAT-1</strong><small>C-BAND · HIST.</small>
+              </button>
+              <button type="button" class="mission active" data-mission="nisar" aria-pressed="true">
+                <span class="dot nisar"></span><strong>NISAR</strong><small>NASA–ISRO</small>
+              </button>
+              <button type="button" class="mission" data-mission="risat2" aria-pressed="false">
+                <span class="dot risat2"></span><strong>RISAT-2</strong><small>X-BAND · VERIFY</small>
+              </button>
+            </div>
+          </section>
+
+          <section class="module">
+            <div class="module-title"><b>02</b><span>Acquisition</span><i></i><small>FILTERS</small></div>
+            <div class="field-row">
+              <label for="band">Band</label>
+              <select id="band">
+                <option value="">All bands</option>
+                <option value="C">C-band</option>
+                <option value="S">S-band</option>
+                <option value="L">L-band</option>
+                <option value="X">X-band</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="polarization">Polarization</label>
+              <select id="polarization">
+                <option value="">All</option>
+                <option>HH</option><option>VV</option><option>HV</option><option>VH</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="orbit">Orbit</label>
+              <select id="orbit">
+                <option value="">All passes</option>
+                <option value="ascending">Ascending</option>
+                <option value="descending">Descending</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="module">
+            <div class="module-title"><b>03</b><span>Area of interest</span><i></i><small>GEOMETRY</small></div>
+            <div class="button-row">
+              <button type="button" class="control-button" id="draw-rectangle">Draw box</button>
+              <button type="button" class="control-button" id="draw-polygon">Draw polygon</button>
+            </div>
+            <div class="status-card" id="aoi-status">No AOI selected</div>
+            <button type="button" class="text-button" id="clear-aoi">Clear AOI</button>
+          </section>
+
+          <section class="module">
+            <div class="module-title"><b>04</b><span>Candidate stack</span><i></i><small>COMPATIBILITY</small></div>
+            <div class="stack-summary">
+              <strong id="candidate-count">0</strong>
+              <span>candidate acquisitions</span>
+            </div>
+            <p class="muted" id="stack-message">Draw an AOI. Live catalog connectors are not configured in Phase 0.</p>
+            <button type="button" class="primary-button" id="build-stack" disabled>Build candidate stack</button>
+          </section>
+
+          <section class="module license-module">
+            <div class="module-title"><b>05</b><span>Access</span><i></i><small>LICENSE BOUNDARY</small></div>
+            <div class="access-line"><span class="badge unknown">UNKNOWN</span><p>Redistribution is never inferred from free access.</p></div>
+            <div class="access-line"><span class="badge link">LINK</span><p>Official provider records remain authoritative.</p></div>
+          </section>
+        </div>
+
+        <footer>
+          <span>Phase 0 · no provider data loaded</span>
+          <a href="DATA_LICENSES.md">Data policy</a>
+          <a href="https://github.com/pmuguda/india-sar-stack" rel="noopener">GitHub</a>
+        </footer>
+      </aside>
+
+      <main class="viewport">
+        <div id="map" aria-label="Map of India for drawing a search area"></div>
+        <div class="map-header">
+          <span class="live-dot"></span>
+          <strong>DISCOVERY CONSOLE</strong>
+          <small id="connector-status">CONNECTORS · UNCONFIGURED</small>
+        </div>
+        <div class="map-note">
+          <b>UNOFFICIAL COMMUNITY PROJECT</b>
+          <span>EOS-04 · RISAT · NISAR (NASA–ISRO joint mission)</span>
+        </div>
+        <div class="coordinates">
+          <span>LAT <b id="latitude">22.5000</b></span>
+          <span>LON <b id="longitude">79.0000</b></span>
+          <span>ZOOM <b id="zoom">4</b></span>
+          <span>EPSG:3857</span>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pmuguda.github.io/india-sar-stack/schemas/sar-scene.schema.json",
+  "title": "india-sar-stack normalized SAR scene",
+  "description": "Project validation profile for normalized STAC-like SAR scene records.",
+  "type": "object",
+  "required": ["type", "id", "collection", "bbox", "geometry", "properties", "links", "assets"],
+  "properties": {
+    "type": {"const": "Feature"},
+    "stac_version": {"type": "string"},
+    "stac_extensions": {
+      "type": "array",
+      "items": {"type": "string", "format": "uri"},
+      "uniqueItems": true
+    },
+    "id": {"type": "string", "minLength": 1},
+    "collection": {"type": "string", "minLength": 1},
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {"type": "number"}
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": {
+          "enum": ["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"]
+        },
+        "coordinates": {"type": "array"}
+      },
+      "additionalProperties": true
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "datetime",
+        "platform",
+        "instruments",
+        "india_sar:source_portal",
+        "india_sar:source_record_url",
+        "india_sar:access_status",
+        "india_sar:redistribution_status"
+      ],
+      "properties": {
+        "datetime": {"type": "string", "format": "date-time"},
+        "platform": {"type": "string", "minLength": 1},
+        "constellation": {"type": ["string", "null"]},
+        "instruments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "sar:frequency_band": {"enum": ["L", "S", "C", "X", "P"]},
+        "sar:polarizations": {
+          "type": "array",
+          "items": {"enum": ["HH", "VV", "HV", "VH"]},
+          "uniqueItems": true
+        },
+        "sar:instrument_mode": {"type": ["string", "null"]},
+        "sar:product_type": {"type": ["string", "null"]},
+        "sar:observation_direction": {"enum": ["left", "right"]},
+        "sat:orbit_state": {"enum": ["ascending", "descending", "geostationary"]},
+        "sat:relative_orbit": {"type": ["integer", "null"], "minimum": 0},
+        "view:incidence_angle": {"type": ["number", "null"], "minimum": 0, "maximum": 90},
+        "india_sar:source_portal": {"type": "string", "minLength": 1},
+        "india_sar:source_record_url": {"type": "string", "format": "uri"},
+        "india_sar:access_status": {
+          "enum": ["open-direct", "free-account", "priced", "restricted", "unknown"]
+        },
+        "india_sar:redistribution_status": {
+          "enum": ["permitted", "metadata-only", "link-only", "restricted", "unknown"]
+        },
+        "india_sar:joint_mission": {"type": "boolean"},
+        "india_sar:stack_fields_missing": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rel", "href"],
+        "properties": {
+          "rel": {"type": "string"},
+          "href": {"type": "string", "format": "uri"},
+          "type": {"type": "string"},
+          "title": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "assets": {"type": "object", "additionalProperties": {"type": "object"}}
+  },
+  "additionalProperties": true
+}

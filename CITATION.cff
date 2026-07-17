@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use india-sar-stack in research or teaching, please cite this software."
+title: "india-sar-stack: Indian SAR discovery and candidate stack-planning console"
+type: software
+authors:
+  - family-names: "Muguda Sanjeevamurthy"
+    given-names: "Pavan"
+repository-code: "https://github.com/pmuguda/india-sar-stack"
+url: "https://github.com/pmuguda/india-sar-stack"
+license: MIT
+version: 0.1.0
+date-released: 2026-07-18
