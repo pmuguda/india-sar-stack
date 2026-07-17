@@ -5,10 +5,14 @@
     {
       "id": "bhoonidhi",
       "owner": "ISRO National Remote Sensing Centre",
-      "status": "planned-authenticated-connector",
+      "status": "implemented-local-metadata-connector",
       "portal_url": "https://bhoonidhi.nrsc.gov.in/",
       "api_documentation_url": "https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/",
+      "terms_url": "https://bhoonidhi.nrsc.gov.in/bhoonidhi/htmls/TnC.html",
+      "terms_reviewed_at": "2026-07-18",
+      "required_attribution": "ISRO-IRS",
       "search_url": "https://bhoonidhi-api.nrsc.gov.in/data/search",
+      "collections_url": "https://bhoonidhi-api.nrsc.gov.in/data/collections",
       "authentication": "user account, short-lived bearer token, static public IPv4 allowlist",
       "rate_limits": {
         "authentication": "20 requests per hour per IP",
@@ -23,21 +27,49 @@
         "EOS-04_SAR-FRS1_L2A",
         "EOS-04_SAR-FRS2_L2A",
         "EOS-04_SAR-MRS_1deg-mosaic",
-        "EOS-04_SAR-MRS_WS-1deg-mosaic"
+        "EOS-04_SAR-MRS_WS-1deg-mosaic",
+        "NISAR_SSAR-Beta_RSLC",
+        "NISAR_SSAR-Beta_GSLC",
+        "NISAR_SSAR-Beta_GCOV"
       ],
-      "redistribution_status": "unknown",
-      "notes": "Search responses are STAC FeatureCollections. The connector remains server-side because browser code must not receive user credentials or provider tokens."
+      "collection_policy": {
+        "EOS-04_SAR-MRS_*": {
+          "access_status": "free-account",
+          "redistribution_status": "permitted",
+          "basis": "Bhoonidhi lists EOS-04 MRS as free/open; the EULA grants registered users publication and distribution rights with ISRO-IRS attribution."
+        },
+        "EOS-04_SAR-CRS_*": {
+          "access_status": "free-account",
+          "redistribution_status": "permitted",
+          "basis": "Bhoonidhi lists EOS-04 CRS as free/open; the EULA grants registered users publication and distribution rights with ISRO-IRS attribution."
+        },
+        "EOS-04_SAR-FRS1_* / EOS-04_SAR-FRS2_*": {
+          "access_status": "priced",
+          "redistribution_status": "link-only",
+          "basis": "Bhoonidhi lists EOS-04 FRS1/FRS2 as priced for non-government users; this project exposes official links only."
+        },
+        "NISAR_SSAR-*": {
+          "access_status": "free-account",
+          "redistribution_status": "unknown",
+          "basis": "Released through authenticated Bhoonidhi access, but joint-mission/provider redistribution terms have not been independently confirmed."
+        }
+      },
+      "redistribution_status": "collection-dependent",
+      "notes": "Collection discovery, access-token refresh, bounded retry, trusted pagination, and local conservative normalization are implemented. The connector remains server-side because browser code must not receive user credentials or provider tokens. Original imagery is never mirrored by this project even where free/open redistribution is permitted."
     },
     {
       "id": "bhoonidhi-nisar-s",
       "owner": "ISRO National Remote Sensing Centre",
-      "status": "released-collection-identifiers-pending-verification",
+      "status": "api-collection-identifiers-confirmed",
       "portal_url": "https://bhoonidhi.nrsc.gov.in/NISAR/",
       "release_url": "https://bhoonidhi.nrsc.gov.in/NISAR/NisarProducts.html",
+      "terms_url": "https://bhoonidhi.nrsc.gov.in/bhoonidhi/htmls/TnC.html",
+      "terms_reviewed_at": "2026-07-18",
       "mission": "NASA-ISRO SAR (NISAR), S-band products distributed by ISRO",
       "released_products": ["L1-RSLC", "L2-GSLC", "L2-GCOV", "L1-RIFG", "L1-RUNW", "L2-GUNW", "L1-ROFF", "L2-GOFF"],
+      "confirmed_api_collections": ["NISAR_SSAR-Beta_RSLC", "NISAR_SSAR-Beta_GSLC", "NISAR_SSAR-Beta_GCOV"],
       "redistribution_status": "unknown",
-      "notes": "Bhoonidhi reports daily processed S-band products from 2026-07-08 onward. API collection identifiers and caching rights must be confirmed before enablement."
+      "notes": "Bhoonidhi reports daily processed S-band products from 2026-07-08 onward. The API specification currently advertises beta RSLC, GSLC, and GCOV collection identifiers. NISAR is a NASA-ISRO joint mission, so public caching and redistribution remain unresolved pending explicit product/provider terms."
     },
     {
       "id": "synthetic-demo",

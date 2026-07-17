@@ -14,12 +14,12 @@
 - synthetic footprints, AOI drawing, and interactive mission/SAR filters;
 - explainable candidate-stack grouping by orbit, mode, product, polarization, and common footprint;
 - a normalized STAC-oriented scene metadata profile;
-- a server-side Bhoonidhi authentication and search prototype;
+- a server-side Bhoonidhi collection discovery, token refresh, paginated search, and normalization client;
 - a machine-readable provider source registry;
 - a license and access decision framework;
 - automated repository contract checks.
 
-The browser intentionally loads only project-authored synthetic records. It does not query or redistribute provider data. The official Bhoonidhi API is authenticated and requires static-IP whitelisting, so its connector stays server-side; live results will be enabled only after metadata caching and redistribution terms are documented.
+The browser loads project-authored synthetic records by default. A developer can explicitly load a private, Git-ignored catalog normalized from their own Bhoonidhi session. The official API is authenticated and requires static-IP whitelisting, so credentials and provider tokens always stay in the server-side command; provider assets and arbitrary links are stripped from local browser output.
 
 ## Mission scope
 
@@ -57,19 +57,28 @@ The interface loads nine fictional acquisitions across Bengaluru, Delhi, and Ass
 
 ## Bhoonidhi connector
 
-The official [Bhoonidhi API specification](https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/) confirms an authenticated STAC search endpoint, a 500-item search limit, rate limits, and a static public IPv4 allowlist requirement. The repository includes a credential-safe Python search client:
+The official [Bhoonidhi API specification](https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/) confirms authenticated STAC collection/search endpoints, a 500-item page limit, rate limits, and a static public IPv4 allowlist requirement. It currently lists EOS-04 SAR plus NISAR S-SAR beta RSLC, GSLC, and GCOV collections. The repository includes a credential-safe Python metadata client:
 
 ```bash
 export BHOONIDHI_USER_ID="your-user-id"
 export BHOONIDHI_PASSWORD="your-password"
 
-python3 -m connectors.bhoonidhi \
+python3 -m connectors.bhoonidhi collections
+
+python3 -m connectors.bhoonidhi search \
   --collection EOS-04_SAR-MRS_L2A \
   --bbox 76.0 12.0 79.0 15.0 \
-  --online-only
+  --datetime 2025-01-01T00:00:00Z/2025-12-31T23:59:59Z \
+  --online-only \
+  --polarization DH \
+  --look right \
+  --orbit descending \
+  --all-pages
 ```
 
-See [docs/connectors/bhoonidhi.md](docs/connectors/bhoonidhi.md) for prerequisites and remaining enablement gates. The [official NISAR release page](https://bhoonidhi.nrsc.gov.in/NISAR/NisarProducts.html) confirms S-band standard, interferometric, and offset products; their API collection identifiers still need verification.
+The search writes `data/local-catalog.json`, which Git ignores and which contains normalized discovery fields but no upstream assets. Open <http://localhost:8767/?catalog=local> to view it. See [docs/connectors/bhoonidhi.md](docs/connectors/bhoonidhi.md) for prerequisites, safety behavior, and remaining enablement gates. The [Bhoonidhi EULA review](docs/legal/bhoonidhi-eula-review.md) records why EOS-04 MRS/CRS metadata may carry `permitted` with `ISRO-IRS` attribution, while priced FRS products remain link-only and NISAR redistribution remains unresolved.
+
+For repository-managed credentials, the manual **Pull Bhoonidhi SAR metadata** GitHub Actions workflow performs the same normalization and uploads a seven-day catalog artifact. Its artifact path is intentionally limited to free/open EOS-04 MRS/CRS metadata. A static-egress self-hosted runner is recommended because NRSC API access is IP-allowlisted.
 
 ## Architecture
 
@@ -94,7 +103,9 @@ See [docs/architecture.md](docs/architecture.md) and [docs/metadata-schema.md](d
 ```text
 india-sar-stack/
 ├── .github/workflows/validate.yml
-├── connectors/bhoonidhi.py
+├── connectors/
+│   ├── bhoonidhi.py
+│   └── normalize.py
 ├── css/style.css
 ├── data/
 │   ├── demo-catalog.json
@@ -102,6 +113,7 @@ india-sar-stack/
 │   └── README.md
 ├── docs/
 │   ├── connectors/bhoonidhi.md
+│   ├── research/public-bhoonidhi-clients.md
 │   ├── architecture.md
 │   └── metadata-schema.md
 ├── js/
@@ -119,7 +131,7 @@ india-sar-stack/
 ## Roadmap
 
 - **Phase 0 — foundation (complete):** UI shell, scope, license policy, metadata contract.
-- **Phase 1 — Bhoonidhi discovery (in progress):** interactive synthetic catalog and authenticated STAC search prototype; normalization and deployment remain.
+- **Phase 1 — Bhoonidhi discovery (in progress):** authenticated collection discovery, refresh, pagination, conservative local normalization, and opt-in browser loading are implemented; live-response validation, provider terms, and deployment remain.
 - **Phase 2 — candidate stacks:** compatibility grouping, temporal network, manifest export.
 - **Phase 3 — previews:** provider browse assets or permitted range-read previews; never silently mirror imagery.
 - **Phase 4 — joint NISAR view:** optional L-/S-band discovery across authorized official sources.

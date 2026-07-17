@@ -36,11 +36,31 @@ class RepositoryContractTests(unittest.TestCase):
             self.assertEqual(feature["properties"]["india_sar:source_portal"], "synthetic-demo")
             self.assertEqual(feature["assets"], {})
 
-    def test_source_registry_keeps_live_connectors_conservative(self):
+    def test_source_registry_records_terms_and_avoids_blanket_permission(self):
         registry = json.loads((ROOT / "data" / "sources.json").read_text())
         live_sources = [source for source in registry["sources"] if source["id"] != "synthetic-demo"]
         self.assertTrue(live_sources)
-        self.assertTrue(all(source["redistribution_status"] == "unknown" for source in live_sources))
+        self.assertTrue(all(source.get("terms_url") for source in live_sources))
+        bhoonidhi = next(source for source in live_sources if source["id"] == "bhoonidhi")
+        self.assertEqual(bhoonidhi["redistribution_status"], "collection-dependent")
+        self.assertEqual(
+            bhoonidhi["collection_policy"]["NISAR_SSAR-*"]["redistribution_status"],
+            "unknown",
+        )
+        self.assertEqual(
+            bhoonidhi["collection_policy"]["EOS-04_SAR-FRS1_* / EOS-04_SAR-FRS2_*"]["redistribution_status"],
+            "link-only",
+        )
+
+    def test_actions_ingestion_is_metadata_only_and_free_open_scoped(self):
+        workflow = (ROOT / ".github" / "workflows" / "bhoonidhi-ingest.yml").read_text()
+        self.assertIn("secrets.BHOONIDHI_USER_ID", workflow)
+        self.assertIn("secrets.BHOONIDHI_PASSWORD", workflow)
+        self.assertIn("EOS-04_SAR-MRS_*|EOS-04_SAR-CRS_*", workflow)
+        self.assertIn("--output data/local-catalog.json", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertNotIn("--raw", workflow)
+        self.assertNotIn("NISAR_SSAR-Beta", workflow)
 
 
 if __name__ == "__main__":

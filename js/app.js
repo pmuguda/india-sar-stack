@@ -52,6 +52,7 @@
   let timelineTo = 0;
   let orbitFilter = "";
   let lookFilter = "";
+  let catalogMode = "demo";
 
   const elements = {
     aoiStatus: document.getElementById("aoi-status"),
@@ -79,7 +80,16 @@
   const missionLabel = (feature) => MISSION_LABELS[feature.properties.platform] || feature.properties.platform;
   const sceneMeta = (feature) => {
     const properties = feature.properties;
-    return `${properties["sar:frequency_band"]}-band · ${properties["sar:instrument_mode"]} · ${properties["sar:polarizations"].join("/")} · ${properties["sat:orbit_state"]}`;
+    const parts = [];
+    if (properties["sar:frequency_band"]) parts.push(`${properties["sar:frequency_band"]}-band`);
+    if (properties["sar:instrument_mode"]) parts.push(properties["sar:instrument_mode"]);
+    if (Array.isArray(properties["sar:polarizations"]) && properties["sar:polarizations"].length) {
+      parts.push(properties["sar:polarizations"].join("/"));
+    } else if (properties["india_sar:provider_polarization"]) {
+      parts.push(`${properties["india_sar:provider_polarization"]} (provider code)`);
+    }
+    if (properties["sat:orbit_state"]) parts.push(properties["sat:orbit_state"]);
+    return parts.join(" · ") || "Metadata incomplete";
   };
   const appendText = (parent, tag, text, className = "") => {
     const child = document.createElement(tag);
@@ -92,11 +102,27 @@
   function scenePopup(feature) {
     const wrapper = document.createElement("div");
     wrapper.className = "scene-popup";
-    appendText(wrapper, "small", "SYNTHETIC DEMO RECORD", "popup-kicker");
+    appendText(
+      wrapper,
+      "small",
+      feature.properties["india_sar:synthetic"]
+        ? "SYNTHETIC DEMO RECORD"
+        : "LOCAL BHOONIDHI METADATA · PROVIDER TERMS APPLY",
+      "popup-kicker"
+    );
     appendText(wrapper, "strong", feature.id);
     appendText(wrapper, "span", `${missionLabel(feature)} · ${formatDate(feature.properties.datetime)}`);
     appendText(wrapper, "span", sceneMeta(feature));
-    appendText(wrapper, "span", `Relative orbit ${feature.properties["sat:relative_orbit"]} · ${feature.properties["sar:product_type"]}`);
+    const relativeOrbit = feature.properties["sat:relative_orbit"];
+    const product = feature.properties["sar:product_type"] || "unknown product";
+    appendText(
+      wrapper,
+      "span",
+      `${relativeOrbit === undefined ? "Relative orbit unknown" : `Relative orbit ${relativeOrbit}`} · ${product}`
+    );
+    if (feature.properties["india_sar:attribution"]) {
+      appendText(wrapper, "span", `Attribution: ${feature.properties["india_sar:attribution"]}`);
+    }
     return wrapper;
   }
 
@@ -347,8 +373,12 @@
     elements.resultCount.textContent = String(visibleScenes.length);
     elements.visibleCount.textContent = String(visibleScenes.length);
     elements.candidateCount.textContent = String(candidateCount);
-    elements.catalogCount.textContent = `${allScenes.length} fictional records loaded`;
-    elements.connectorStatus.textContent = `DEMO · ${visibleScenes.length}/${allScenes.length} VISIBLE`;
+    elements.catalogCount.textContent = catalogMode === "local"
+      ? `${allScenes.length} normalized local records loaded`
+      : `${allScenes.length} fictional records loaded`;
+    elements.connectorStatus.textContent = catalogMode === "local"
+      ? `LOCAL BHOONIDHI · ${visibleScenes.length}/${allScenes.length} VISIBLE`
+      : `DEMO · ${visibleScenes.length}/${allScenes.length} VISIBLE`;
     elements.buildStack.disabled = candidateGroups.length === 0;
     elements.stackMessage.textContent = candidateGroups.length > 0
       ? `${candidateGroups.length} compatible group${candidateGroups.length === 1 ? "" : "s"} found. Orbit, mode, product, polarization, and common footprint agree.`
@@ -472,26 +502,37 @@
 
   const loadCatalog = async () => {
     try {
+      const localRequested = new URLSearchParams(window.location.search).get("catalog") === "local";
+      const catalogUrl = localRequested ? "data/local-catalog.json" : "data/demo-catalog.json";
       const [catalogResponse, sourceResponse] = await Promise.all([
-        fetch("data/demo-catalog.json"),
+        fetch(catalogUrl),
         fetch("data/sources.json")
       ]);
       if (!catalogResponse.ok || !sourceResponse.ok) throw new Error("Catalog files are unavailable");
-      const demoCatalog = await catalogResponse.json();
+      const loadedCatalog = await catalogResponse.json();
       const registry = await sourceResponse.json();
-      if (demoCatalog["india_sar:synthetic"] !== true || !Array.isArray(demoCatalog.features)) {
+      if (!Array.isArray(loadedCatalog.features)) {
+        throw new Error("Selected catalog is not a FeatureCollection");
+      }
+      if (!localRequested && loadedCatalog["india_sar:synthetic"] !== true) {
         throw new Error("Demo catalog is not explicitly synthetic");
       }
-      allScenes = demoCatalog.features;
+      if (localRequested && loadedCatalog["india_sar:local_only"] !== true) {
+        throw new Error("Local catalog is missing its local-only marker");
+      }
+      catalogMode = localRequested ? "local" : "demo";
+      allScenes = loadedCatalog.features;
       populateModes(allScenes);
       initializeTimeline(allScenes);
       const planned = registry.sources.filter((source) => source.status !== "enabled").length;
-      elements.sourceStatus.textContent = `${planned} official connector records tracked; none enabled in the browser.`;
+      elements.sourceStatus.textContent = localRequested
+        ? "Private local metadata view; upstream assets are not mirrored."
+        : `${planned} official connector records tracked; none enabled in the browser.`;
       updateView();
     } catch (error) {
-      elements.connectorStatus.textContent = "DEMO CATALOG · LOAD FAILED";
+      elements.connectorStatus.textContent = "CATALOG · LOAD FAILED";
       elements.catalogCount.textContent = "Catalog unavailable";
-      elements.stackMessage.textContent = "Serve this repository over HTTP to load local JSON files.";
+      elements.stackMessage.textContent = "Pull a local catalog first, or remove ?catalog=local to use the demo.";
       elements.sourceStatus.textContent = "Source registry unavailable.";
       appendText(elements.sceneList, "p", error.message, "empty-state");
     }

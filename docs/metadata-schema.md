@@ -23,6 +23,10 @@ The `india_sar` namespace is local to this project until/unless it is published 
 | `india_sar:source_record_url` | Canonical official record or search-result URL |
 | `india_sar:access_status` | `open-direct`, `free-account`, `priced`, `restricted`, or `unknown` |
 | `india_sar:redistribution_status` | `permitted`, `metadata-only`, `link-only`, `restricted`, or `unknown` |
+| `india_sar:attribution` | Provider-required credit text, such as `ISRO-IRS` |
+| `india_sar:terms_url` | Official terms used for the classification |
+| `india_sar:terms_reviewed_at` | Date on which the project reviewed those terms |
+| `india_sar:license_basis` | Machine-readable project decision identifier; not an SPDX licence |
 | `india_sar:joint_mission` | Whether the mission must be labeled as a partnership rather than exclusively Indian |
 | `india_sar:synthetic` | Whether the record is a fictional project-authored demo rather than a provider acquisition |
 | `india_sar:stack_fields_missing` | Compatibility fields absent from the source record |
@@ -41,6 +45,8 @@ Every normalized scene should contain:
 - redistribution status.
 
 Unknown values must remain unknown. Do not manufacture orbit, polarization, mode, resolution, or license values from filenames unless the mapping is documented and tested.
+
+Access and redistribution are collection-dependent. The current Bhoonidhi policy mapping is documented in [`docs/legal/bhoonidhi-eula-review.md`](legal/bhoonidhi-eula-review.md). `permitted` on a normalized EOS-04 MRS/CRS record does not relicense the provider data as MIT and does not authorize this project to sell the original imagery.
 
 ## Candidate stack grouping
 

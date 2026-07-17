@@ -73,6 +73,10 @@
         "india_sar:redistribution_status": {
           "enum": ["permitted", "metadata-only", "link-only", "restricted", "unknown"]
         },
+        "india_sar:attribution": {"type": "string", "minLength": 1},
+        "india_sar:terms_url": {"type": "string", "format": "uri"},
+        "india_sar:terms_reviewed_at": {"type": "string", "format": "date"},
+        "india_sar:license_basis": {"type": "string", "minLength": 1},
         "india_sar:joint_mission": {"type": "boolean"},
         "india_sar:synthetic": {"type": "boolean"},
         "india_sar:stack_fields_missing": {

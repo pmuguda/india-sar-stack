@@ -1,0 +1,184 @@
+name: Pull Bhoonidhi SAR metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: Free/open EOS-04 collection to query
+        required: true
+        type: choice
+        default: EOS-04_SAR-MRS_L2A
+        options:
+          - EOS-04_SAR-MRS_L2A
+          - EOS-04_SAR-MRS_L2B
+          - EOS-04_SAR-MRS_SM
+          - EOS-04_SAR-CRS_L2A
+          - EOS-04_SAR-CRS_L2B
+          - EOS-04_SAR-MRS_1deg-mosaic
+          - EOS-04_SAR-MRS_WS-1deg-mosaic
+      bbox:
+        description: Bounding box as west south east north
+        required: true
+        type: string
+        default: "76 12 79 15"
+      datetime:
+        description: RFC 3339 interval; leave empty to use days_back
+        required: false
+        type: string
+      days_back:
+        description: Search window when datetime is empty
+        required: true
+        type: number
+        default: 30
+      polarization:
+        description: Optional provider polarization code, for example DH
+        required: false
+        type: string
+      look:
+        description: Optional look direction
+        required: true
+        type: choice
+        default: any
+        options:
+          - any
+          - right
+          - left
+      orbit:
+        description: Optional orbit direction
+        required: true
+        type: choice
+        default: any
+        options:
+          - any
+          - ascending
+          - descending
+      runner:
+        description: Use self-hosted after assigning the static-IP bhoonidhi label
+        required: true
+        type: choice
+        default: github-hosted
+        options:
+          - github-hosted
+          - self-hosted
+  push:
+    branches:
+      - codex/first-functional-slice
+    paths:
+      - .github/workflows/bhoonidhi-ingest.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bhoonidhi-metadata-${{ inputs.collection || 'EOS-04_SAR-MRS_L2A' }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ${{ (inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "linux", "x64", "bhoonidhi"]')) || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    env:
+      BHOONIDHI_USER_ID: ${{ secrets.BHOONIDHI_USER_ID }}
+      BHOONIDHI_PASSWORD: ${{ secrets.BHOONIDHI_PASSWORD }}
+      COLLECTION: ${{ inputs.collection || 'EOS-04_SAR-MRS_L2A' }}
+      BBOX: ${{ inputs.bbox || '76 12 79 15' }}
+      DATETIME_RANGE: ${{ inputs.datetime || '' }}
+      DAYS_BACK: ${{ inputs.days_back || '30' }}
+      POLARIZATION: ${{ inputs.polarization || '' }}
+      LOOK_DIRECTION: ${{ inputs.look || 'any' }}
+      ORBIT_STATE: ${{ inputs.orbit || 'any' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate workflow scope and secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BHOONIDHI_USER_ID" || -z "$BHOONIDHI_PASSWORD" ]]; then
+            echo "::error::BHOONIDHI_USER_ID and BHOONIDHI_PASSWORD secrets are required."
+            exit 1
+          fi
+          case "$COLLECTION" in
+            EOS-04_SAR-MRS_*|EOS-04_SAR-CRS_*) ;;
+            *)
+              echo "::error::This artifact workflow permits only free/open EOS-04 MRS and CRS collections."
+              exit 1
+              ;;
+          esac
+          if [[ ! "$DAYS_BACK" =~ ^[0-9]+$ ]] || (( DAYS_BACK < 1 || DAYS_BACK > 3650 )); then
+            echo "::error::days_back must be between 1 and 3650."
+            exit 1
+          fi
+
+      - name: Run connector tests
+        run: python -m unittest tests.test_bhoonidhi tests.test_normalize -v
+
+      - name: Pull and normalize metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r west south east north extra <<< "$BBOX"
+          if [[ -z "${west:-}" || -z "${south:-}" || -z "${east:-}" || -z "${north:-}" || -n "${extra:-}" ]]; then
+            echo "::error::bbox must contain exactly four numeric values."
+            exit 1
+          fi
+          if [[ -z "$DATETIME_RANGE" ]]; then
+            start="$(date -u -d "$DAYS_BACK days ago" +%Y-%m-%dT00:00:00Z)"
+            end="$(date -u +%Y-%m-%dT23:59:59Z)"
+            DATETIME_RANGE="$start/$end"
+          fi
+          args=(
+            python -m connectors.bhoonidhi search
+            --collection "$COLLECTION"
+            --bbox "$west" "$south" "$east" "$north"
+            --datetime "$DATETIME_RANGE"
+            --online-only
+            --limit 500
+            --all-pages
+            --max-pages 20
+            --output data/local-catalog.json
+          )
+          if [[ -n "$POLARIZATION" ]]; then args+=(--polarization "$POLARIZATION"); fi
+          if [[ "$LOOK_DIRECTION" != "any" ]]; then args+=(--look "$LOOK_DIRECTION"); fi
+          if [[ "$ORBIT_STATE" != "any" ]]; then args+=(--orbit "$ORBIT_STATE"); fi
+          "${args[@]}"
+
+      - name: Validate normalized output
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/local-catalog.json")
+          catalog = json.loads(path.read_text(encoding="utf-8"))
+          summary = catalog.get("india_sar:normalization", {})
+          features = catalog.get("features", [])
+          if catalog.get("india_sar:local_only") is not True:
+              raise SystemExit("normalized catalog is missing the local-only marker")
+          if any(feature.get("assets") for feature in features):
+              raise SystemExit("normalized output unexpectedly contains provider assets")
+          if any(
+              feature.get("properties", {}).get("india_sar:attribution") != "ISRO-IRS"
+              for feature in features
+          ):
+              raise SystemExit("one or more records are missing ISRO-IRS attribution")
+          print(
+              f"received={summary.get('received', 0)} "
+              f"normalized={summary.get('normalized', 0)} "
+              f"rejected={summary.get('rejected', 0)}"
+          )
+          PY
+
+      - name: Upload normalized catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhoonidhi-${{ env.COLLECTION }}-${{ github.run_id }}
+          path: data/local-catalog.json
+          if-no-files-found: error
+          retention-days: 7
